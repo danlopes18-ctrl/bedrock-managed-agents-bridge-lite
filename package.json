@@ -1,0 +1,44 @@
+{
+  "name": "bedrock-managed-agents-bridge-lite",
+  "version": "1.0.0",
+  "description": "Lightweight MIT TypeScript tool bridge for Claude Managed Agents on Amazon Bedrock (@anthropic-ai/bedrock-sdk@1.2.0): fixes missing .toolRunner() and Bedrock's HTTP 400 web_fetch/web_search gap with 2 SSRF-shielded Edge Web Intel API tools.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "amazon-bedrock",
+    "claude-managed-agents",
+    "anthropic-sdk",
+    "bedrock-sdk",
+    "agentcore",
+    "typescript",
+    "web-search",
+    "ssrf-shield"
+  ],
+  "author": "Daniel Lopes · AI DevTools",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/bedrock-sdk": "1.2.0",
+    "@anthropic-ai/sdk": "1.16.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}

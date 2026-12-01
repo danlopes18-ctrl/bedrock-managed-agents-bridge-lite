@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.local
+*.dpapi
+*.pem
+*.key
+coverage/
+.DS_Store
+Thumbs.db

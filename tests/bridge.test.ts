@@ -4,6 +4,7 @@ import AnthropicBedrock from '@anthropic-ai/bedrock-sdk';
 import { StorageNotReadyError } from '@anthropic-ai/sdk/resources/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  AsyncSemaphore,
   BedrockSessionToolBridge,
   ConfigurationError,
   EdgeWebIntelLiteClient,
@@ -225,16 +226,44 @@ describe('bedrock-managed-agents-bridge-lite (MIT)', () => {
     expect(captured[0]?.['x-rapidapi-key']).toBe('rapid-lite-key');
     expect(captured[0]?.['x-rapidapi-host']).toBe('edge-web-intel-api.p.rapidapi.com');
 
-    // SSRF shield blocks AWS IMDS, loopback, RFC1918 & file://
+    // SSRF shield blocks AWS IMDS, loopback, RFC1918, IPv6 SIIT/NAT64/Teredo/6to4, numeric IPs & file://
     for (const unsafe of [
       'http://169.254.169.254/latest/meta-data/',
       'http://127.0.0.1/',
       'http://10.0.0.5/',
       'http://[::1]/',
+      'http://[0:0:0:0:0:0:0:1]/',
+      'http://[::ffff:0:169.254.169.254]/',
+      'http://[64:ff9b:1::a9fe:a9fe]/',
+      'http://[64:ff9b::169.254.169.254]/',
+      'http://[2001:0::1]/',
+      'http://[2002:a9fe:a9fe::]/',
+      'http://0177.0.0.1/',
+      'http://127.1/',
       'file:///etc/passwd',
     ]) {
       expect(() => assertSafePublicUrl(unsafe)).toThrow(SsrfBlockedError);
     }
+
+    // Reentrancy-safe AsyncSemaphore never deadlocks on nested run() and respects limit across parallel calls
+    const sem1 = new AsyncSemaphore(1);
+    const nested = await sem1.run(async () => sem1.run(async () => 'reentrant-ok'), AbortSignal.timeout(1_000));
+    expect(nested).toBe('reentrant-ok');
+
+    const sem2 = new AsyncSemaphore(2);
+    let inFlight = 0;
+    let peak = 0;
+    await Promise.all(
+      [1, 2, 3, 4].map(() =>
+        sem2.run(async () => {
+          inFlight++;
+          peak = Math.max(peak, inFlight);
+          await new Promise((r) => setTimeout(r, 25));
+          inFlight--;
+        }),
+      ),
+    );
+    expect(peak).toBe(2);
 
     // Fail-closed env check
     expect(() => EdgeWebIntelLiteClient.fromEnv({})).toThrow(ConfigurationError);

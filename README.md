@@ -2,6 +2,8 @@
 
 **Fix Amazon Bedrock Claude Managed Agents' two Day-0 gaps in 2 minutes (TypeScript · Node 22+ · Zero Bloat).**
 
+> 📖 **[Read the Full TypeScript Architecture Guide →](https://danlopes18-ctrl.github.io/guides/bedrock-claude-managed-agents-typescript-bridge-guide.html)** · 🚀 **[Upgrade to the Full 15-Tool + AWS Enterprise PRO Kit ($49 on Gumroad) →](https://danlopes3.gumroad.com/l/bedrock-managed-agents-kit)**
+
 If you installed `@anthropic-ai/bedrock-sdk@1.2.0` after AWS re:Invent 2026, you probably hit both walls immediately:
 
 1. **Bedrock blocks `web_fetch` and `web_search` with HTTP 400** — per `BetaManagedAgentsBedrockAgentToolParams`, naming either tool in `agent_toolset_20260401` fails with HTTP 400 (even with `enabled: false`), leaving Bedrock agents blind to the web.
@@ -20,7 +22,7 @@ If you installed `@anthropic-ai/bedrock-sdk@1.2.0` after AWS re:Invent 2026, you
   - `web_read_markdown` (`POST /v1/markdown`) — clean LLM-ready Markdown + token count
   - `web_agent_search` (`POST /v1/agent-search`) — 4-Tier Cascade Discovery (`/.well-known/search` -> `Accept: text/markdown` -> `/llms.txt` -> BM25)
   - Supports **API.market** (`x-magicapi-key`, Free tier included) and **RapidAPI** (`x-rapidapi-key` + `x-rapidapi-host`).
-- **Fail-Closed Guardrails**: Pre-flight **SSRF Shield** (blocks `169.254.169.254`, `127.0.0.1`, RFC1918, `[::1]`, `file://`), strict `<= 30,000`-char output truncation, `< 300s` `AbortSignal.any` timeouts, and zero hardcoded secrets.
+- **Fail-Closed Guardrails**: Pre-flight **SSRF Shield** (blocks `169.254.169.254`, `127.0.0.1`, RFC1918, `[::1]`, IPv6 SIIT `::ffff:0:0:0/96`, NAT64 `64:ff9b:1::/48`, Teredo `2001::/32`, `file://`), strict `<= 30,000`-char output truncation, `< 300s` `AbortSignal.any` timeouts, and zero hardcoded secrets.
 
 ---
 
@@ -99,7 +101,8 @@ console.log(result.stopReason, result.dispatched);
 
 ## Production Ecosystem & Resources
 
-- 🚀 **[Get the Full PRO Production Kit ($49 on Gumroad)](https://danlopes3.gumroad.com/l/bedrock-managed-agents-kit)** — Dual-mode bridge, all 15 web/B2B tools, DNS-verified SSRF, paid-call budget caps, and AWS Enterprise IAM/AgentCore Pack.
+- 🚀 **[Get the Full PRO Production Kit ($49 on Gumroad)](https://danlopes3.gumroad.com/l/bedrock-managed-agents-kit)** — Dual-mode bridge (`AsyncLocalStorage` reentrancy-safe semaphores), all 15 web/B2B tools, DNS-verified IPv6 SSRF Shield, paid-call budget caps, and AWS Enterprise IAM ABAC/AgentCore Pack.
+- 📖 **[Technical Engineering Guide — Fixing Amazon Bedrock Claude Managed Agents' Web & ToolRunner Gaps in TypeScript](https://danlopes18-ctrl.github.io/guides/bedrock-claude-managed-agents-typescript-bridge-guide.html)** — Deep-dive walkthrough of `@anthropic-ai/bedrock-sdk@1.2.0`, HTTP 400 `web_fetch`/`web_search`, `AsyncLocalStorage` semaphores, `503 StorageNotReadyError` backoff, SSRF IPv6 SIIT/NAT64, IAM ABAC least-privilege, and `$0.00` local SSE contract testing.
 - 🌐 **[Edge Web Intel API v1.1.2 (API.market Free Tier + $19/$49/$149/mo)](https://api.market/store/danlopes18/edge-web-intel-api)** — Sub-second zero-browser REST API powering `web_read_markdown` and `web_agent_search` (also supports RapidAPI headers).
 - 🤖 **[8 Zero-Browser Apify Store Actors (`apify.com/danlopes18`)](https://apify.com/danlopes18)** — Pay-per-Event SaaS pricing matrices (`$7/1k`), ATS hiring signals (`$6/1k`), agent-readiness fleet audits (`$5/1k`), and B2B enrichment.
 - 🛠️ **Need Turnkey AWS Deployment in 3–5 Days?** Fixed-price **Upwork Project Catalog Gig ($295 / $545 / $950)** for Claude Managed Agents on Amazon Bedrock, IAM least-privilege, S3/Memory Stores, and AgentCore Gateway MCP — see [danlopes18-ctrl.github.io](https://danlopes18-ctrl.github.io/).
